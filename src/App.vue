@@ -37,7 +37,7 @@ let data = reactive({
 function createShaderMaterial(shader, scene) {
     let material = new ShaderMaterial(shader, scene, BASE_URL + 'shaders/' + shader, {
         attributes: ['position', 'uv'],
-        uniforms: ['worldViewProjection'],
+        uniforms: shader === 'ripple' ? ['worldViewProjection', 'time'] : ['worldViewProjection'],
         samplers: ['image']
     }, false);
     material.backFaceCulling = false;
@@ -189,6 +189,10 @@ onMounted(() => {
     data.scene.onBeforeRenderObservable.add(() => {
         if (data.filter !== rect.material.name) {
             rect.material = data.materials[data.filter];
+        }
+
+        if (data.filter === 'ripple') {
+            data.materials.ripple.setFloat('time', performance.now() / 1000.0);
         }
 
         if (data.textures[data.selected_texture] !== null) {
